@@ -1,5 +1,6 @@
 import express from "express";
 import dbConfig from "./configure/dbConfig.js";
+import { errorHandler } from "./middleware/errorMiddleware.js";
 
 const app = express();
 const PORT: number = Number(process.env.PORT) || 8000;
@@ -13,7 +14,9 @@ app.get("/", (req, res) => {
     message: "Sucessefully",
   });
 });
+//erroHandle as global
 
+app.use(errorHandler);
 dbConfig()
   .then(() => {
     app.listen(PORT, (error) =>
