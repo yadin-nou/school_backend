@@ -37,6 +37,7 @@ const userSchema = new mongoose.Schema(
 
     refreshJWT: {
       type: String,
+      default: null,
     },
     avatar: {
       type: String,

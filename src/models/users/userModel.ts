@@ -2,7 +2,7 @@ import userSchema from "./userSchema.js";
 
 //insert new user
 
-type userObj = {
+export type userObj = {
   fName: string;
   lName: string;
   status: "active" | "inactive";
