@@ -1,24 +1,27 @@
 import jwt from "jsonwebtoken";
+import { createNewSession } from "../models/sessions/sessionModel";
 
-type sessionToken = {
+type SessionToken = {
   token: string;
-  assoication: string;
+  association: string;
   expire: Date;
 };
 
 //Generate access JWT
-export const createAccessJWT = (email: string): sessionToken => {
+export const createAccessJWT = async (email: string): Promise<string> => {
   const jwtAccess: string = process.env.JWT_ACCESS_SECRET
     ? process.env.JWT_ACCESS_SECRET
     : "";
+  if (!jwtAccess) throw new Error("JWT_ACCESS_SECRET is missing in .env");
   const token = jwt.sign({ email }, jwtAccess, { expiresIn: "45m" });
   //store
-  const obj: sessionToken = {
+  const obj: SessionToken = {
     token,
-    assoication: email,
+    association: email,
     expire: new Date(Date.now() + 45 * 60 * 1000),
   };
-  return obj;
+  await createNewSession(obj);
+  return token;
 };
 
 // export const createRefreshJWT = (email: string) => {
