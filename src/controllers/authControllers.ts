@@ -1,4 +1,7 @@
-import { createNewSession } from "../models/sessions/sessionModel";
+import {
+  createNewSession,
+  deleteSession,
+} from "../models/sessions/sessionModel";
 import { hassPassword } from "../utils/bcrypt";
 import { v4 as uuidv4 } from "uuid";
 import { Request, Response, NextFunction, response } from "express";
@@ -67,6 +70,55 @@ export const insertNewUser = async (
       }
     }
 
+    next(error);
+  }
+};
+
+export const activateUser = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const front_url = process.env.URL_FRONTEND;
+  try {
+    const { sessionId, t } = req.body;
+
+    const result = await deleteSession({
+      _id: sessionId,
+      token: t,
+    });
+    console.log(result, "after delete");
+    // after delete successfull server response back with data have been deleted
+    // so we can catch up association field which contain email.
+
+    if (result?._id) {
+      //update user collection via associatin email
+      const user = await updateUser(
+        { email: result.association },
+        { status: "active" },
+      );
+
+      if (user?._id) {
+        //console.log("after update active user", user.email, user.fName);
+        const activateID = await userAccountActivatedNotificationEmail({
+          email: user.email,
+          name: user.fName,
+          url: front_url + "/login",
+        });
+        const message = "Your email has been activated!";
+        return responseClient({ req, res, message });
+      } else {
+        //console.log("No user matched for email:", result.association);
+        await updateUser({ email: result.association }, { status: "inactive" });
+        const message = "No user matched for email";
+        return responseClient({ req, res, message });
+      }
+    } else {
+      const message = "Your session has expired";
+      const statusCode = 400;
+      return responseClient({ req, res, message, statusCode });
+    }
+  } catch (error) {
     next(error);
   }
 };

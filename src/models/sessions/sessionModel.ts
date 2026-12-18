@@ -10,3 +10,12 @@ type NewSession = {
 export const createNewSession = (sessionObj: NewSession) => {
   return new sessionSchema(sessionObj).save();
 };
+
+type deleteFilter = {
+  _id?: string;
+  token?: string;
+};
+
+export const deleteSession = (filter: deleteFilter) => {
+  return sessionSchema.findOneAndDelete(filter);
+};
