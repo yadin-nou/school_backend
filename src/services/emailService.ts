@@ -1,4 +1,5 @@
 import {
+  userAccountActivatedNotificationTem,
   userActivationUrlEMailTemplate,
   type EmailUser,
 } from "./emailTemplate.js";
@@ -23,21 +24,26 @@ export const userActivationUrlEmail = async (obj: EmailUser) => {
   }
 };
 
-// export const userAccountActivatedNotificationEmail = async (obj) => {
-//   try {
-//     const transporter = emailTransporter(); // ← call it as a function here
+export const userAccountActivatedNotificationEmail = async (obj: EmailUser) => {
+  try {
+    const transporter = emailTransporter(); // ← call it as a function here
 
-//     const info = await transporter.sendMail(
-//       userAccountActivatedNotificationTem(obj),
-//     );
+    const info = await transporter.sendMail(
+      userAccountActivatedNotificationTem(obj),
+    );
 
-//     //console.log(info);
-//     return { status: "success", info };
-//   } catch (error) {
-//     console.error("Failed to send notification email:", error);
-//     return { status: "error", message: error.message };
-//   }
-// };
+    //console.log(info);
+    return { status: "success", info };
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to send notification email";
+
+    return { status: "error", message };
+  }
+};
+
 // export const sendUserOTPCodeService = async (obj) => {
 //   try {
 //     const transporter = emailTransporter(); // ← call it as a function here

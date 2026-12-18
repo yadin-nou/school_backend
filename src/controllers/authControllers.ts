@@ -4,10 +4,13 @@ import {
 } from "../models/sessions/sessionModel";
 import { hassPassword } from "../utils/bcrypt";
 import { v4 as uuidv4 } from "uuid";
-import { Request, Response, NextFunction, response } from "express";
+import { Request, Response, NextFunction } from "express";
 import { responseClient } from "../middleware/responseClient";
-import { createNewUser } from "../models/users/userModel";
-import { userActivationUrlEmail } from "../services/emailService";
+import { createNewUser, updateUser } from "../models/users/userModel";
+import {
+  userAccountActivatedNotificationEmail,
+  userActivationUrlEmail,
+} from "../services/emailService";
 
 export const insertNewUser = async (
   req: Request,
@@ -91,7 +94,7 @@ export const activateUser = async (
     // after delete successfull server response back with data have been deleted
     // so we can catch up association field which contain email.
 
-    if (result?._id) {
+    if (result?.association) {
       //update user collection via associatin email
       const user = await updateUser(
         { email: result.association },

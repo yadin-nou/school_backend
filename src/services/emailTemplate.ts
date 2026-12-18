@@ -10,7 +10,7 @@ export const userActivationUrlEMailTemplate = ({
   url,
 }: EmailUser) => {
   const obj = {
-    from: `"Local Library" <${process.env.SMTP_USER}>`,
+    from: `"School Canteen" <${process.env.SMTP_USER}>`,
     to: email,
     subject: "Acction Required- Activate your new account",
     text: `Hello ${name} follow the link to activate your account.`,
@@ -33,29 +33,33 @@ export const userActivationUrlEMailTemplate = ({
   return obj;
 };
 
-// export const userAccountActivatedNotificationTem = ({ email, name, url }) => {
-//   const obj = {
-//     from: `"Local Library" <${process.env.SMTP_USER}>`,
-//     to: email,
-//     subject: "Great News! Activate your new account",
-//     text: `Hello ${name} , your account has been activated.`,
-//     html: `Hello ${name} , your account has been activated. <br/>
-//     <p>Your account has been activated. Click here to login.</p>
-//             <br/>
-//             <br/>
-//             <a href="${url}">
-//             <button style="background:green; color:white;padding:2rem">Login Now</button></a>
-//             <br/>
-//             <br/>
+export const userAccountActivatedNotificationTem = ({
+  email,
+  name,
+  url,
+}: EmailUser) => {
+  const obj = {
+    from: `"School Canteen" <${process.env.SMTP_USER}>`,
+    to: email,
+    subject: "Great News! Activate your new account",
+    text: `Hello ${name} , your account has been activated.`,
+    html: `Hello ${name} , your account has been activated. <br/>
+    <p>Your account has been activated. Click here to login.</p>
+            <br/>
+            <br/>
+            <a href="${url}">
+            <button style="background:green; color:white;padding:2rem">Login Now</button></a>
+            <br/>
+            <br/>
 
-//             Regards,
-//             </br>
-//             Library Administrator
-//             `,
-//   };
+            Regards,
+            </br>
+            School Canteen
+            `,
+  };
 
-//   return obj;
-// };
+  return obj;
+};
 // export const sendUserOTPCodeTemplate = ({ email, name, otp }) => {
 //   const obj = {
 //     from: `"Local Library" <${process.env.SMTP_USER}>`,

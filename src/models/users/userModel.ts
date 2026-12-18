@@ -17,3 +17,18 @@ export type userObj = {
 export const createNewUser = (user: userObj) => {
   return new userSchema(user).save();
 };
+
+type UpdateUserFilter = {
+  _id?: string;
+  email?: string;
+};
+
+export const updateUser = (
+  filter: UpdateUserFilter,
+  update: Partial<userObj>, // update only part fields in userObj
+) => {
+  return userSchema.findOneAndUpdate(filter, update, {
+    returnDocument: "after",
+    runValidators: true,
+  });
+};
