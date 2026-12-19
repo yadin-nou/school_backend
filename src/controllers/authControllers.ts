@@ -6,11 +6,16 @@ import { hassPassword } from "../utils/bcrypt";
 import { v4 as uuidv4 } from "uuid";
 import { Request, Response, NextFunction } from "express";
 import { responseClient } from "../middleware/responseClient";
-import { createNewUser, updateUser } from "../models/users/userModel";
+import {
+  createNewUser,
+  getUserByReActivatation,
+  updateUser,
+} from "../models/users/userModel";
 import {
   userAccountActivatedNotificationEmail,
   userActivationUrlEmail,
 } from "../services/emailService";
+import { assign } from "nodemailer/lib/shared";
 
 export const insertNewUser = async (
   req: Request,
@@ -60,6 +65,7 @@ export const insertNewUser = async (
     if (error instanceof Error) {
       // instanceof Error checks whether it's a real error object.
       // if so, TypeScript treats error as an Error with a new statusCode, so you can read error.message
+
       (error as Error & { statusCode?: number }).statusCode = 400;
       if (error?.message.includes("E11000 duplicate key error collection")) {
         // add message to overwrite original message
@@ -122,6 +128,68 @@ export const activateUser = async (
       return responseClient({ req, res, message, statusCode });
     }
   } catch (error) {
+    next(error);
+  }
+};
+
+export const ReactivateUser = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const front_url = process.env.URL_FRONTEND;
+
+  try {
+    // receieve the user data
+    const user = await getUserByReActivatation(req.body);
+    if (user[0]?.email) {
+      /*check user active*/
+      if (user[0]?.status === "active") {
+        const message = "This user is active, please login or reset password!";
+        return responseClient({ req, res, message, statusCode: 401 });
+      } else {
+        /*user not active */
+        const session = await createNewSession({
+          token: uuidv4(),
+          association: user[0]?.email,
+          expire: new Date(Date.now() + 5 * 60 * 1000),
+        });
+        //console.log(session);
+
+        if (session?._id) {
+          const url =
+            front_url +
+            "/activate-user?sessionId=" +
+            session._id +
+            "&t=" +
+            session.token;
+          await userActivationUrlEmail({
+            email: user[0].email,
+            name: user[0].fName,
+            url: url,
+          });
+        }
+
+        const message = "Please check your email to activate account!";
+        return responseClient({ req, res, message });
+      } //end user inactive
+    } //end user id check
+    const message = "No user exist in system, please signup!";
+    const statusCode = 400;
+    return responseClient({ req, res, message, statusCode });
+  } catch (error) {
+    if (error instanceof Error) {
+      // instanceof Error checks whether it's a real error object.
+      // if so, TypeScript treats error as an Error with a new statusCode, so you can read error.message
+      (error as Error & { statusCode?: number }).statusCode = 400;
+      return responseClient({
+        req,
+        res,
+        message: " Something went wrong!",
+        statusCode: 400,
+      });
+    }
+
     next(error);
   }
 };

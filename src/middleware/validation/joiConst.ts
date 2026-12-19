@@ -18,7 +18,7 @@ export const PHONE_REQ = PHONE.required();
 export const SESSION = Joi.string().min(10).max(30);
 export const SESSION_REQ = SESSION.required();
 
-export const TOKEN = Joi.string().min(10).max(15);
+export const TOKEN = Joi.string().min(10).max(40);
 export const TOKEN_REQ = TOKEN.required();
 
 export const OTP = Joi.number().min(10000).max(999999);

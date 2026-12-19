@@ -32,3 +32,7 @@ export const updateUser = (
     runValidators: true,
   });
 };
+
+export const getUserByReActivatation = (filter: UpdateUserFilter) => {
+  return userSchema.find(filter);
+};
