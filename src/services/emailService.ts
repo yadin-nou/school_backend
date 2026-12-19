@@ -1,4 +1,5 @@
 import {
+  sendUserOTPCodeTemplate,
   userAccountActivatedNotificationTem,
   userActivationUrlEMailTemplate,
   type EmailUser,
@@ -44,19 +45,28 @@ export const userAccountActivatedNotificationEmail = async (obj: EmailUser) => {
   }
 };
 
-// export const sendUserOTPCodeService = async (obj) => {
-//   try {
-//     const transporter = emailTransporter(); // ← call it as a function here
+export type UserOTP = {
+  email: string;
+  name: string;
+  otp: string;
+};
 
-//     const info = await transporter.sendMail(sendUserOTPCodeTemplate(obj));
+export const sendUserOTPCodeService = async (obj: UserOTP) => {
+  try {
+    const transporter = emailTransporter(); // ← call it as a function here
 
-//     //console.log(info);
-//     return { status: "success", info };
-//   } catch (error) {
-//     console.error("Failed to send OTP email:", error);
-//     return { status: "error", message: error.message };
-//   }
-// };
+    const info = await transporter.sendMail(sendUserOTPCodeTemplate(obj));
+    //console.log(info);
+    return { status: "success", info };
+  } catch (error) {
+    if (error instanceof Error) {
+      console.error("Failed to send OTP email:", error);
+      (error as Error & { statusCode: number }).statusCode = 401;
+      return { status: "error", message: error.message };
+    }
+  }
+};
+
 // export const sendUserEmailNotificationUpdatePasswordService = async (obj) => {
 //   try {
 //     const transporter = emailTransporter(); // ← call it as a function here

@@ -12,10 +12,13 @@ import {
   updateUser,
 } from "../models/users/userModel";
 import {
+  sendUserOTPCodeService,
   userAccountActivatedNotificationEmail,
   userActivationUrlEmail,
+  UserOTP,
 } from "../services/emailService";
 import { getBothJWTS } from "../utils/jwt";
+import { generateOTP } from "../utils/randomGenderate.js";
 
 export const loginUserController = async (
   req: Request,
@@ -259,6 +262,59 @@ export const ReactivateUser = async (
       });
     }
 
+    next(error);
+  }
+};
+
+export const authGenerateOTPController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    //console.log(req.body);
+    const { email } = req.body;
+    //get user by email
+    const user = await getUserByFilter({ email });
+    if (user?.id) {
+      const otp = generateOTP(6);
+      const session = await createNewSession({
+        token: otp,
+        association: email,
+        expire: new Date(Date.now() + 5 * 60 * 1000), // expire in 5 min time
+      });
+      if (session?._id) {
+        //Send Email
+        //email is typed string | null | undefined, and the service wants string.
+        // TypeScript only knows a value can't be null, so we check it before the line that uses it.
+        if (!session?.association || !session.token || !user?.fName) {
+          throw Object.assign(new Error("Unable to send the OTP code"), {
+            statusCode: 400,
+          });
+        }
+        const obj: UserOTP = {
+          email: session.association,
+          name: user.fName,
+          otp: session.token,
+        };
+        const sendOTP = await sendUserOTPCodeService(obj);
+        //console.log(sendOTP, "email");
+        if (sendOTP?.status === "success") {
+          const message = "OTP has sent to your email!.Pleae check your email";
+          //console.log(sendOTP.info.messageId);
+          return responseClient({ req, res, message });
+        } else {
+          const message = "Unable to send Email";
+          const statusCode = 401;
+          return responseClient({ req, res, message, statusCode });
+        }
+      }
+    } else {
+      const message = "Email not found!";
+      const statusCode = 401;
+      return responseClient({ req, res, message, statusCode });
+    }
+  } catch (error) {
     next(error);
   }
 };
