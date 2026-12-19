@@ -2,20 +2,89 @@ import {
   createNewSession,
   deleteSession,
 } from "../models/sessions/sessionModel";
-import { hassPassword } from "../utils/bcrypt";
+import { comparePassword, hassPassword } from "../utils/bcrypt";
 import { v4 as uuidv4 } from "uuid";
 import { Request, Response, NextFunction } from "express";
 import { responseClient } from "../middleware/responseClient";
 import {
   createNewUser,
-  getUserByReActivatation,
+  getUserByFilter,
   updateUser,
 } from "../models/users/userModel";
 import {
   userAccountActivatedNotificationEmail,
   userActivationUrlEmail,
 } from "../services/emailService";
-import { assign } from "nodemailer/lib/shared";
+import { getBothJWTS } from "../utils/jwt";
+
+export const loginUserController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    /* get user by email */
+    const { email, password } = req.body;
+    //console.log(req.body);
+    const user = await getUserByFilter({ email });
+
+    // console.log(user);
+
+    if (user?._id) {
+      /*compare password */
+      const isMatch = comparePassword(password, user?.password);
+      /*if match */
+      if (isMatch) {
+        /*active? */
+        if (user?.status === "active") {
+          //create accessJWt
+          // insert accessJWT to session collection
+          //create refreshJWT
+          // update refreshJWT to user collection
+          const jwt = await getBothJWTS(email);
+          return responseClient({
+            req,
+            res,
+            message: "Login Successfully!",
+            payload: jwt,
+          });
+        } else {
+          /*inactive? */
+          return responseClient({
+            req,
+            res,
+            message: "User hasn't activate yet, please Re-activate!",
+            statusCode: 401,
+          });
+        }
+      } else {
+        /*not match? */
+        return responseClient({
+          req,
+          res,
+          message: "Incorrect Email or Password!",
+          statusCode: 401,
+        });
+      }
+    } //end user?._id check
+    return responseClient({
+      req,
+      res,
+      message: "Login Unsuccessfully! Please try again!",
+      statusCode: 401,
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      (error as Error & { statusCode?: number }).statusCode = 401;
+      return responseClient({
+        req,
+        res,
+        message: "Something went wrong! Please try again!",
+        statusCode: 401,
+      });
+    }
+  }
+};
 
 export const insertNewUser = async (
   req: Request,
@@ -138,20 +207,20 @@ export const ReactivateUser = async (
   next: NextFunction,
 ) => {
   const front_url = process.env.URL_FRONTEND;
-
   try {
     // receieve the user data
-    const user = await getUserByReActivatation(req.body);
-    if (user[0]?.email) {
+    const { email } = req.body;
+    const user = await getUserByFilter({ email });
+    if (user?.email) {
       /*check user active*/
-      if (user[0]?.status === "active") {
+      if (user?.status === "active") {
         const message = "This user is active, please login or reset password!";
         return responseClient({ req, res, message, statusCode: 401 });
       } else {
         /*user not active */
         const session = await createNewSession({
           token: uuidv4(),
-          association: user[0]?.email,
+          association: user?.email,
           expire: new Date(Date.now() + 5 * 60 * 1000),
         });
         //console.log(session);
@@ -164,8 +233,8 @@ export const ReactivateUser = async (
             "&t=" +
             session.token;
           await userActivationUrlEmail({
-            email: user[0].email,
-            name: user[0].fName,
+            email: user.email,
+            name: user.fName,
             url: url,
           });
         }

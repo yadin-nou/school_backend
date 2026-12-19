@@ -4,16 +4,19 @@ import { Request, Response, NextFunction } from "express";
 import {
   activateUser,
   insertNewUser,
+  loginUserController,
   ReactivateUser,
 } from "../controllers/authControllers";
 import {
   ActiveUserValidation,
+  loginDataValidation,
   newUserDataValidation,
   ReActiveUserValidation,
 } from "../middleware/validation/authDataValidation";
 const authRouter = express.Router();
 
 authRouter.post("/register", newUserDataValidation, insertNewUser);
+authRouter.get("/login", loginDataValidation, loginUserController);
 authRouter.post("/activate-user", ActiveUserValidation, activateUser);
 authRouter.post("/reactivate-user", ReActiveUserValidation, ReactivateUser);
 

@@ -33,6 +33,6 @@ export const updateUser = (
   });
 };
 
-export const getUserByReActivatation = (filter: UpdateUserFilter) => {
-  return userSchema.find(filter);
+export const getUserByFilter = (filter: UpdateUserFilter) => {
+  return userSchema.findOne(filter);
 };

@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import { createNewSession } from "../models/sessions/sessionModel";
+import { updateUser, userObj } from "../models/users/userModel";
 
 type SessionToken = {
   token: string;
@@ -23,9 +24,20 @@ export const createAccessJWT = async (email: string): Promise<string> => {
   await createNewSession(obj);
   return token;
 };
+export const createRefreshJWT = async (email: string): Promise<string> => {
+  const jwtRefresh: string = process.env.JWT_REFRESH_SECRET
+    ? process.env.JWT_REFRESH_SECRET
+    : "";
+  if (!jwtRefresh) throw new Error("JWT_REFRESH_SECRET is missing in .env");
+  const token = jwt.sign({ email }, jwtRefresh, { expiresIn: "30d" }); // 30 days expired
+  //store
+  await updateUser({ email }, { refreshJWT: token });
+  return token;
+};
 
-// export const createRefreshJWT = (email: string) => {
-//   const jwtRefresh: string = process.env.JWT_REFRESH_SECRET;
-//   const token = jwt.sign({ email }, jwtRefresh, { expiresIn: "45m" });
-//   const obj = {};
-// };
+export const getBothJWTS = async (email: string) => {
+  return {
+    accessJWT: await createAccessJWT(email),
+    refreshJWT: await createRefreshJWT(email),
+  };
+};
