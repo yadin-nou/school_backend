@@ -14,6 +14,7 @@ export const createNewSession = (sessionObj: NewSession) => {
 type deleteFilter = {
   _id?: string;
   token?: string;
+  association?: string;
 };
 
 export const deleteSession = (filter: deleteFilter) => {

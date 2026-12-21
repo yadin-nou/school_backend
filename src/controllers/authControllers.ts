@@ -13,6 +13,7 @@ import {
   updateUser,
 } from "../models/users/userModel";
 import {
+  sendUserEmailNotificationUpdatePasswordService,
   sendUserOTPCodeService,
   userAccountActivatedNotificationEmail,
   userActivationUrlEmail,
@@ -325,20 +326,39 @@ export const authResetPassword = async (
   res: Response,
   next: NextFunction,
 ) => {
-  const front_url = process.env.URL_FRONTEND;
+  //const front_url = process.env.URL_FRONTEND;
   try {
     req.body.password = hassPassword(req.body.password);
     const { email, otp, password } = req.body;
-    const session = await getSession({ association: email, token: otp });
-    if (session?.association) {
+    const session = await deleteSession({
+      association: email,
+      token: otp,
+    });
+    // const session = await getSession({ association: email, token: otp });
+    //console.log(session);
+    if (session?.association === email) {
       //update password
-      const user = await updateUser(
-        { email: session.association },
-        { password },
-      );
-      //delete session
-      //send confirmation email to customer
-      //
+      const user = await updateUser({ email }, { password });
+
+      if (user?._id) {
+        //send confirmation email to customer
+        sendUserEmailNotificationUpdatePasswordService({
+          email: user.email,
+          name: user.fName,
+        });
+        return responseClient({
+          res,
+          req,
+          message: "Your password has been updated!",
+        });
+      } else {
+        return responseClient({
+          res,
+          req,
+          message: "Unable to reset password!,please try again!",
+          statusCode: 401,
+        });
+      }
     } else {
       return responseClient({
         res,

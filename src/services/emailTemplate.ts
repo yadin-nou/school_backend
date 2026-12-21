@@ -1,9 +1,9 @@
 import { UserOTP } from "./emailService";
 
 export type EmailUser = {
-  name: string;
-  email: string;
-  url: string;
+  name?: string;
+  email?: string;
+  url?: string;
 };
 
 export const userActivationUrlEMailTemplate = ({
@@ -88,31 +88,32 @@ export const sendUserOTPCodeTemplate = ({ email, name, otp }: UserOTP) => {
 
   return obj;
 };
-// export const sendUserEmailNotificationUpdatePasswordTempalte = ({
-//   email,
-//   name,
-// }) => {
-//   const obj = {
-//     from: `"Local Library" <${process.env.SMTP_USER}>`,
-//     to: email,
-//     subject: "Great News, Password Updated",
-//     text: `Hello ${name} , your paassword has been updated successfully!`,
-//     html: `
-//       Hello ${name} , <br/>
-//       <p>Your password has been updated successfully, . <br/> </p>
-//     <p>You can login with a new password.</p>
 
-//             <br/>
-//             <br/>
+export const sendUserEmailNotificationUpdatePasswordTempalte = ({
+  email,
+  name,
+}: EmailUser) => {
+  const obj = {
+    from: `"School Canteen" <${process.env.SMTP_USER}>`,
+    to: email,
+    subject: "Great News, Password Updated",
+    text: `Hello ${name} , your paassword has been updated successfully!`,
+    html: `
+      Hello ${name} , <br/>
+      <p>Your password has been updated successfully, . <br/> </p>
+    <p>You can login with a new password.</p>
 
-//             Regards,
-//             <br/>
-//             Library Administrator
-//             `,
-//   };
+            <br/>
+            <br/>
 
-//   return obj;
-// };
+            Regards,
+            <br/>
+            School Canteen
+            `,
+  };
+
+  return obj;
+};
 // export const sendUserEmailNotificationBorrowTemplate = ({
 //   email,
 //   name,

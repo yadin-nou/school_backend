@@ -1,4 +1,5 @@
 import {
+  sendUserEmailNotificationUpdatePasswordTempalte,
   sendUserOTPCodeTemplate,
   userAccountActivatedNotificationTem,
   userActivationUrlEMailTemplate,
@@ -67,21 +68,26 @@ export const sendUserOTPCodeService = async (obj: UserOTP) => {
   }
 };
 
-// export const sendUserEmailNotificationUpdatePasswordService = async (obj) => {
-//   try {
-//     const transporter = emailTransporter(); // ← call it as a function here
+export const sendUserEmailNotificationUpdatePasswordService = async (
+  obj: EmailUser,
+) => {
+  try {
+    const transporter = emailTransporter(); // ← call it as a function here
 
-//     const info = await transporter.sendMail(
-//       sendUserEmailNotificationUpdatePasswordTempalte(obj),
-//     );
+    const info = await transporter.sendMail(
+      sendUserEmailNotificationUpdatePasswordTempalte(obj),
+    );
 
-//     //console.log(info);
-//     return { status: "success", info };
-//   } catch (error) {
-//     console.error("Failed to update password:", error);
-//     return { status: "error", message: error.message };
-//   }
-// };
+    //console.log(info);
+    return { status: "success", info };
+  } catch (error) {
+    if (error instanceof Error) {
+      console.error("Failed to update password:", error);
+      (error as Error & { statusCode: number }).statusCode = 401;
+      return { status: "error", message: error.message };
+    }
+  }
+};
 
 // export const sendUserEmailNotificationBorrowService = async (obj) => {
 //   try {
