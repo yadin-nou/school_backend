@@ -19,3 +19,6 @@ type deleteFilter = {
 export const deleteSession = (filter: deleteFilter) => {
   return sessionSchema.findOneAndDelete(filter);
 };
+export const getSession = (filter: NewSession) => {
+  return sessionSchema.findOne(filter);
+};

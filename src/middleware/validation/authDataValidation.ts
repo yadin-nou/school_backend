@@ -67,11 +67,15 @@ export const ReActiveUserValidation = (
   validateData({ req, res, next, obj });
 };
 
-// export const resetPasswordOTPValidation = (req, res, next) => {
-//   const obj = {
-//     email: EMAIL_REQ,
-//     password: PASSWORD_REQ,
-//     otp: OTP_REQ,
-//   };
-//   validateData({ req, res, next, obj });
-// };
+export const resetPasswordOTPValidation = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const obj = {
+    email: EMAIL_REQ,
+    password: PASSWORD_REQ,
+    otp: OTP_REQ,
+  };
+  validateData({ req, res, next, obj });
+};

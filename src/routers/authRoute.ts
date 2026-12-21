@@ -4,6 +4,7 @@ import { Request, Response, NextFunction } from "express";
 import {
   activateUser,
   authGenerateOTPController,
+  authResetPassword,
   insertNewUser,
   loginUserController,
   ReactivateUser,
@@ -13,6 +14,7 @@ import {
   loginDataValidation,
   newUserDataValidation,
   ReActiveUserValidation,
+  resetPasswordOTPValidation,
 } from "../middleware/validation/authDataValidation";
 const authRouter = express.Router();
 
@@ -21,6 +23,6 @@ authRouter.get("/login", loginDataValidation, loginUserController);
 authRouter.post("/activate-user", ActiveUserValidation, activateUser);
 authRouter.post("/reactivate-user", ReActiveUserValidation, ReactivateUser);
 authRouter.post("/otp", ReActiveUserValidation, authGenerateOTPController);
-//authRouter.post("/reset-pwd", resetPasswordOTPValidation, authResetPassword);
+authRouter.post("/reset-pwd", resetPasswordOTPValidation, authResetPassword);
 
 export default authRouter;

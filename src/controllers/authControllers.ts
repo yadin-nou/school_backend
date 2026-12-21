@@ -1,6 +1,7 @@
 import {
   createNewSession,
   deleteSession,
+  getSession,
 } from "../models/sessions/sessionModel";
 import { comparePassword, hassPassword } from "../utils/bcrypt";
 import { v4 as uuidv4 } from "uuid";
@@ -313,6 +314,38 @@ export const authGenerateOTPController = async (
       const message = "Email not found!";
       const statusCode = 401;
       return responseClient({ req, res, message, statusCode });
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const authResetPassword = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const front_url = process.env.URL_FRONTEND;
+  try {
+    req.body.password = hassPassword(req.body.password);
+    const { email, otp, password } = req.body;
+    const session = await getSession({ association: email, token: otp });
+    if (session?.association) {
+      //update password
+      const user = await updateUser(
+        { email: session.association },
+        { password },
+      );
+      //delete session
+      //send confirmation email to customer
+      //
+    } else {
+      return responseClient({
+        res,
+        req,
+        message: "Incorrect OTP!",
+        statusCode: 401,
+      });
     }
   } catch (error) {
     next(error);
