@@ -1,9 +1,11 @@
 import { NextFunction, Request, Response } from "express";
 
-export const getUserProfileController = (
-  res: Response,
+export const getUserProfileController = async (
   req: Request,
+  res: Response,
   next: NextFunction,
 ) => {
-  console.log(req.body.userInfo);
+  try {
+    console.log(req.userInfo);
+  } catch (error) {}
 };

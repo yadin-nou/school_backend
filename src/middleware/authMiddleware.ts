@@ -45,14 +45,7 @@ export const userMiddleWare = async (
             //send user information to next function
             req.userInfo = user;
             //console.log(req.userInfo);
-            next();
-            return;
-            // return responseClient({
-            //   req,
-            //   res,
-            //   message: "Done",
-            //   payload: user,
-            // });
+            return next();
           } else {
             //user has not been activate the account yet
             return responseClient({
