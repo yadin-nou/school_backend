@@ -2,8 +2,8 @@ import sessionSchema from "./sessionSchema.js";
 
 // insert new session
 type NewSession = {
-  token: string;
-  association: string;
+  token?: string;
+  association?: string;
   expire?: Date;
 };
 

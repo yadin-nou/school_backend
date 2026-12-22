@@ -1,6 +1,8 @@
 import { NextFunction, Request, Response } from "express";
 import { responseClient } from "./responseClient.js";
 import { verifyAccessJWT } from "../utils/jwt.js";
+import { getSession } from "../models/sessions/sessionModel.js";
+import { getUserByFilter, type userObj } from "../models/users/userModel.js";
 
 export const userMiddleWare = async (
   req: Request,
@@ -22,29 +24,77 @@ export const userMiddleWare = async (
     const authorization = author?.slice("Bearer ".length);
 
     const isValid = verifyAccessJWT(authorization);
-    if (isValid) {
+    //check type isValid if string or jwtobject
+    if (typeof isValid !== "string") {
       //get email from session by token
-      // console.table(isValid);
-      //use email from token to get user from table user
-      //check if only active user
-      return responseClient({
-        req,
-        res,
-        message: "Done",
-        payload: isValid,
-      });
+      if (!isValid.email) {
+        //check if only active user
+        return responseClient({
+          req,
+          res,
+          message: "jwt expired",
+          statusCode: 401,
+        });
+      } else {
+        //use email from token to get user from table user
+        const session = await getSession({ token: authorization });
+        //check if only active user
+        if (session?._id) {
+          const user = await getUserByFilter({ email: isValid.email });
+          if (user?._id && user?.status === "active") {
+            //send user information to next function
+            req.userInfo = user;
+            //console.log(req.userInfo);
+            next();
+            return;
+            // return responseClient({
+            //   req,
+            //   res,
+            //   message: "Done",
+            //   payload: user,
+            // });
+          } else {
+            //user has not been activate the account yet
+            return responseClient({
+              req,
+              res,
+              message: "Unauthorized user!",
+              statusCode: 400,
+            });
+          }
+        } else {
+          //table seesion empty  because auto delete session when expired
+          //session not found in the table because of not the right user
+          return responseClient({
+            req,
+            res,
+            message: "jwt expired",
+            statusCode: 401,
+          });
+        }
+      }
     } else {
       //token can be expire
       //invalid
       return responseClient({
         req,
         res,
-        message: "invalid",
+        message: "Invalid user",
         payload: isValid,
+        statusCode: 401,
       });
     }
     //console.log(email);
-  } catch (error) {}
+  } catch (error) {
+    if (error instanceof Error) {
+      return responseClient({
+        req,
+        res,
+        message: error.message,
+        statusCode: 400,
+      });
+    }
+  }
 };
 
 // export const adminAuthMiddleware = (req, res, next) => {
