@@ -90,20 +90,60 @@ export const userMiddleWare = async (
   }
 };
 
-// export const adminAuthMiddleware = (req, res, next) => {
-//   try {
-//     req.userInfo.role === "admin"
-//       ? next()
-//       : responseClient({
-//           req,
-//           res,
-//           message: "You don't have access to this resources",
-//           statusCode: 403,
-//         });
-//   } catch (error) {
-//     next(error);
-//   }
-// };
+export const userRoleMiddleware = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    req.userInfo.role === "admin"
+      ? next()
+      : responseClient({
+          req,
+          res,
+          message: "You don't have access to this resources",
+          statusCode: 403,
+        });
+  } catch (error) {
+    next(error);
+  }
+};
+export const staffAuthMiddleware = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    req.userInfo.role === "staff"
+      ? next()
+      : responseClient({
+          req,
+          res,
+          message: "You don't have access to this resources",
+          statusCode: 403,
+        });
+  } catch (error) {
+    next(error);
+  }
+};
+export const parentAuthMiddleware = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    req.userInfo.role === "parrent"
+      ? next()
+      : responseClient({
+          req,
+          res,
+          message: "You don't have access to this resources",
+          statusCode: 403,
+        });
+  } catch (error) {
+    next(error);
+  }
+};
 
 // export const renewRefreshJWTMiddleWare = async (req, res, next) => {
 //   // get accessJWT
