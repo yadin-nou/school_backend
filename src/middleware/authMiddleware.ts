@@ -1,6 +1,10 @@
 import { NextFunction, Request, Response } from "express";
 import { responseClient } from "./responseClient.js";
-import { verifyAccessJWT } from "../utils/jwt.js";
+import {
+  createAccessJWT,
+  verifyAccessJWT,
+  verifyRefreshJWT,
+} from "../utils/jwt.js";
 import { getSession } from "../models/sessions/sessionModel.js";
 import { getUserByFilter, type userObj } from "../models/users/userModel.js";
 
@@ -90,7 +94,7 @@ export const userMiddleWare = async (
   }
 };
 
-export const userRoleMiddleware = (
+export const adminAuthMiddleware = (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -145,45 +149,83 @@ export const parentAuthMiddleware = (
   }
 };
 
-// export const renewRefreshJWTMiddleWare = async (req, res, next) => {
-//   // get accessJWT
-//   const { authorization } = req.headers;
+export const renewRefreshJWTMiddleWare = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    // get accessJWT
+    const author = req.headers.authorization;
 
-//   let message = "Unauthorized token";
-//   if (authorization) {
-//     // check if valid
-//     const decode = verifyRefreshJWT(authorization);
+    if (!author?.startsWith("Bearer ")) {
+      return responseClient({
+        req,
+        res,
+        message: "Missing Token",
+        statusCode: 401,
+      });
+    }
+    //cut off Bearer with space before token
+    const authorization = author?.slice("Bearer ".length);
 
-//     if (decode.email) {
-//       // check if exist in session table
-//       const user = await getUserOne({
-//         email: decode.email,
-//         refreshJWT: authorization,
-//       });
-
-//       if (user?._id) {
-//         //create new accessJWT again
-//         const token = await createAccesJWT(decode.email);
-//         //return accessJWT
-//         return responseClient({
-//           req,
-//           res,
-//           message: "New accessJWT",
-//           payload: token,
-//         });
-//       }
-//     } else {
-//       message =
-//         decode.includes("jwt expired") || decode.includes("invalid")
-//           ? decode
-//           : "Unauthorized token";
-//     }
-//   }
-
-//   responseClient({
-//     req,
-//     res,
-//     message,
-//     statusCode: 401,
-//   });
-// };
+    const isValid = verifyRefreshJWT(authorization);
+    //check type isValid if string or jwtobject
+    //console.log(isValid);
+    if (typeof isValid !== "string") {
+      //get email from session by token
+      if (!isValid.email) {
+        //check if only active user
+        return responseClient({
+          req,
+          res,
+          message: "jwt expired",
+          statusCode: 401,
+        });
+      } else {
+        //check the user to get refreshJWT
+        const user = await getUserByFilter({
+          email: isValid.email,
+          refreshJWT: authorization,
+        });
+        if (user?._id) {
+          const token = await createAccessJWT(isValid.email);
+          console.log("renew Token");
+          return responseClient({
+            req,
+            res,
+            message: "New AccessJWT",
+            payload: token,
+          });
+        } else {
+          return responseClient({
+            req,
+            res,
+            message: "Unauthorized user!",
+            statusCode: 400,
+          });
+        }
+      }
+    } else {
+      //token can be expire
+      //invalid
+      return responseClient({
+        req,
+        res,
+        message: "Invalid user",
+        payload: isValid,
+        statusCode: 401,
+      });
+    }
+    //console.log(email);
+  } catch (error) {
+    if (error instanceof Error) {
+      return responseClient({
+        req,
+        res,
+        message: error.message,
+        statusCode: 400,
+      });
+    }
+  }
+};

@@ -14,6 +14,7 @@ import {
   ReActiveUserValidation,
   resetPasswordOTPValidation,
 } from "../middleware/validation/authDataValidation";
+import { renewRefreshJWTMiddleWare } from "../middleware/authMiddleware";
 const authRouter = express.Router();
 
 authRouter.post("/register", newUserDataValidation, insertNewUser);
@@ -22,5 +23,6 @@ authRouter.post("/activate-user", ActiveUserValidation, activateUser);
 authRouter.post("/reactivate-user", ReActiveUserValidation, ReactivateUser);
 authRouter.post("/otp", ReActiveUserValidation, authGenerateOTPController);
 authRouter.post("/reset-pwd", resetPasswordOTPValidation, authResetPassword);
+authRouter.get("/renew-jwt", renewRefreshJWTMiddleWare);
 
 export default authRouter;

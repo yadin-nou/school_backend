@@ -21,6 +21,7 @@ export const createNewUser = (user: userObj) => {
 type UpdateUserFilter = {
   _id?: string;
   email?: string;
+  refreshJWT?: string;
 };
 
 export const updateUser = (

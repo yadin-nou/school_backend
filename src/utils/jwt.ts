@@ -14,7 +14,7 @@ export const createAccessJWT = async (email: string): Promise<string> => {
     ? process.env.JWT_ACCESS_SECRET
     : "";
   if (!jwtAccess) throw new Error("JWT_ACCESS_SECRET is missing in .env");
-  const token = jwt.sign({ email }, jwtAccess, { expiresIn: "45m" });
+  const token = jwt.sign({ email }, jwtAccess, { expiresIn: "1m" });
   //store
   const obj: SessionToken = {
     token,
@@ -29,7 +29,7 @@ export const createRefreshJWT = async (email: string): Promise<string> => {
     ? process.env.JWT_REFRESH_SECRET
     : "";
   if (!jwtRefresh) throw new Error("JWT_REFRESH_SECRET is missing in .env");
-  const token = jwt.sign({ email }, jwtRefresh, { expiresIn: "30d" }); // 30 days expired
+  const token = jwt.sign({ email }, jwtRefresh, { expiresIn: "3m" }); // 30 days expired
   //store
   await updateUser({ email }, { refreshJWT: token });
   return token;
