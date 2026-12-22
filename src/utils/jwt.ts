@@ -41,3 +41,33 @@ export const getBothJWTS = async (email: string) => {
     refreshJWT: await createRefreshJWT(email),
   };
 };
+// decode accessJWT
+
+export const verifyAccessJWT = (token: string) => {
+  try {
+    const accessJWT = process.env.JWT_ACCESS_SECRET
+      ? process.env.JWT_ACCESS_SECRET
+      : "";
+    // console.log(token);
+    return jwt.verify(token, accessJWT);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Incorrect Access JWT";
+    return { status: "error", message };
+  }
+};
+
+// decode refreshJWT
+
+export const verifyRefreshJWT = (token: string) => {
+  try {
+    const refreshJWT = process.env.JWT_REFRESH_SECRET
+      ? process.env.JWT_REFRESH_SECRET
+      : "";
+    return jwt.verify(token, refreshJWT);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Incorrect Refresh JWT";
+    return { status: "error", message };
+  }
+};

@@ -1,6 +1,4 @@
-import express, { response } from "express";
-
-import { Request, Response, NextFunction } from "express";
+import express from "express";
 import {
   activateUser,
   authGenerateOTPController,

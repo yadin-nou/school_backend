@@ -4,12 +4,12 @@ import morgan from "morgan";
 import dbConfig from "./configure/dbConfig.js";
 import { errorHandler } from "./middleware/errorMiddleware.js";
 import authRouter from "./routers/authRoute.js";
-
+import userRouter from "./routers/userRoute.js";
 const app = express();
 const PORT: number = Number(process.env.PORT) || 8000;
 
 const authRouterLink = "/api/v1/auth";
-
+const userRouteLink = "/api/v1/user";
 app.use(cors());
 app.use(morgan("tiny"));
 app.use(express.json());
@@ -25,7 +25,7 @@ app.get("/", (req, res) => {
 });
 // api endpoints for authentication
 app.use(authRouterLink, authRouter);
-
+app.use(userRouteLink, userRouter);
 //erroHandle as global
 app.use(errorHandler);
 dbConfig()
