@@ -14,7 +14,7 @@ export const userActivationUrlEMailTemplate = ({
   const obj = {
     from: `"School Canteen" <${process.env.SMTP_USER}>`,
     to: email,
-    subject: "Acction Required- Activate your new account",
+    subject: "Action Required- Activate your new account",
     text: `Hello ${name} follow the link to activate your account.`,
     html: `<p>Hello ${name},<br/><br/>
           Click on the button below to activate your account.<br/><br/>
@@ -23,7 +23,7 @@ export const userActivationUrlEMailTemplate = ({
             Your token will expire in 5 minutes.</p>
             <br/>
             <a href="${url}">
-            <button style="background:green; color:white;padding:2rem">Activate Now</button></a>
+            <button style="background:green; color:white;padding:2rem;cursor:pointer">Activate Now</button></a>
             <br/>
             <br/>
 
@@ -50,7 +50,7 @@ export const userAccountActivatedNotificationTem = ({
             <br/>
             <br/>
             <a href="${url}">
-            <button style="background:green; color:white;padding:2rem">Login Now</button></a>
+            <button style="background:green; color:white;padding:2rem;cursor:pointer">Login Now</button></a>
             <br/>
             <br/>
 

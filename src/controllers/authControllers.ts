@@ -107,13 +107,13 @@ export const insertNewUser = async (
     const user = await createNewUser(req.body);
     // let session = {};
     if (user?._id) {
-      console.log(user);
+      // console.log(user);
       const session = await createNewSession({
         token: uuidv4(),
         association: user?.email,
         expire: new Date(Date.now() + 5 * 60 * 1000),
       });
-      console.log(session);
+      //   console.log(session);
 
       if (session?._id) {
         const url =
@@ -129,7 +129,7 @@ export const insertNewUser = async (
         });
       }
 
-      const message = "successfull added user";
+      const message = "Successfull added,please check your email!";
       return responseClient({ req, res, message });
     }
     const message = "Unable to create user!";

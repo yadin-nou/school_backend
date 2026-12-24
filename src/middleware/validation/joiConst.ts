@@ -20,8 +20,10 @@ export const EMAIL_REQ = EMAIL.required().messages({
 export const PASSWORD = Joi.string();
 export const PASSWORD_REQ = PASSWORD.required();
 
-export const PHONE = Joi.number();
-export const PHONE_REQ = PHONE.required();
+export const PHONE = Joi.number().min(8);
+export const PHONE_REQ = PHONE.required().messages({
+  "number.min": "Phone at leat 8 charactors!",
+});
 
 export const SESSION = Joi.string().min(10).max(30);
 export const SESSION_REQ = SESSION.required();
