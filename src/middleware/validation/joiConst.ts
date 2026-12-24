@@ -1,13 +1,21 @@
 import Joi from "joi";
 
 export const FNAME = Joi.string().min(5);
-export const FNAME_REQ = FNAME.required();
+export const FNAME_REQ = FNAME.required().messages({
+  "string.min": "First Name is short!",
+});
 
 export const LNAME = Joi.string().min(3);
-export const LNAME_REQ = LNAME.required();
+export const LNAME_REQ = LNAME.required().messages({
+  "string.min": "Last Name is short!",
+});
 
 export const EMAIL = Joi.string().email({ minDomainSegments: 2 });
-export const EMAIL_REQ = EMAIL.required();
+export const EMAIL_REQ = EMAIL.required().messages({
+  "string.empty": "Email is required",
+  "any.required": "Email is required",
+  "string.email": "Enter a valid email, like name@example.com",
+});
 
 export const PASSWORD = Joi.string();
 export const PASSWORD_REQ = PASSWORD.required();
