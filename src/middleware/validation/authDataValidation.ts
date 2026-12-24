@@ -7,6 +7,7 @@ import {
   PASSWORD_REQ,
   PHONE_REQ,
   SESSION_REQ,
+  SHORT_STR,
   SHORT_STR_REQ,
   TOKEN_REQ,
 } from "./joiConst.js";
@@ -39,7 +40,7 @@ export const newUserDataValidation = (
     email: EMAIL_REQ,
     phone: PHONE_REQ,
     password: PASSWORD_REQ,
-    role: SHORT_STR_REQ,
+    role: SHORT_STR,
   };
   validateData({ req, res, next, obj });
 };

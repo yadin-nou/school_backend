@@ -1,7 +1,6 @@
 import Joi from "joi";
 import { responseClient } from "../responseClient.js";
 import { Request, Response, NextFunction } from "express";
-import { userObj } from "../../models/users/userModel.js";
 
 type RequstData = {
   req: Request;
